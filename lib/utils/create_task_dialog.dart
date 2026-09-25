@@ -82,7 +82,7 @@ class _CreateTaskDialogState extends State<CreateTaskDialog> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                value: _selectedTaskType,
+                initialValue: _selectedTaskType,
                 items: _taskTypes
                     .map((type) => DropdownMenuItem<String>(
                   value: type,

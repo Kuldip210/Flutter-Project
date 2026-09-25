@@ -11,37 +11,34 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     on<FetchWeatherForecast>(_fetchWeatherForecast);
   }
 
-
   Future<void> _fetchCurrentWeather(FetchCurrentWeather event, Emitter<WeatherState> emit) async {
     emit(WeatherLoading());
-
     try {
       final weatherResponse = await weatherApiService.getCurrentWeather(
-          event.lat,
-          event.lon
+        event.lat,
+        event.lon,
+        cityName: event.cityName,
+        stateName: event.stateName,
       );
       emit(WeatherLoaded(weatherResponse: weatherResponse, isCurrentWeather: true));
     } catch (e) {
       emit(WeatherError(message: e.toString()));
     }
-
   }
 
   Future<void> _fetchWeatherForecast(FetchWeatherForecast event, Emitter<WeatherState> emit) async {
     emit(WeatherLoading());
-
     try {
       final weatherResponse = await weatherApiService.getForecast(
-          event.lat,
-          event.lon,
-          event.days,
+        event.lat,
+        event.lon,
+        event.days,
+        cityName: event.cityName,
+        stateName: event.stateName,
       );
       emit(WeatherLoaded(weatherResponse: weatherResponse, isCurrentWeather: false));
-
     } catch (e) {
       emit(WeatherError(message: e.toString()));
     }
   }
-
-
 }

@@ -8,7 +8,11 @@ import 'package:smart_agri_app/screens/splash_screen.dart';
 import 'package:smart_agri_app/service/agmarknet_service.dart';
 import 'package:smart_agri_app/service/weather_api_service.dart';
 
-void main() {
+import 'package:smart_agri_app/config.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Config.init();
   runApp(
     MultiBlocProvider(
         providers: [

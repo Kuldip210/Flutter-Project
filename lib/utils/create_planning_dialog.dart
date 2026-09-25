@@ -99,7 +99,7 @@ class _CreatePlanningDialogState extends State<CreatePlanningDialog> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      value: _selectedCropId,
+                      initialValue: _selectedCropId,
                       items: snapshot.data!
                           .map(
                             (crop) => DropdownMenuItem<int>(

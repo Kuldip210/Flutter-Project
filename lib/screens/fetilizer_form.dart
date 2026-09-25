@@ -7,8 +7,10 @@ import '../bloc/fertilizer/fertilizer_state.dart';
 
 
 class FertilizerForm extends StatefulWidget {
+  const FertilizerForm({super.key});
+
   @override
-  _FertilizerFormState createState() => _FertilizerFormState();
+  State<FertilizerForm> createState() => _FertilizerFormState();
 }
 
 class _FertilizerFormState extends State<FertilizerForm> {
@@ -70,18 +72,25 @@ class _FertilizerFormState extends State<FertilizerForm> {
               Row(
                 children: [
                   Icon(Icons.eco, color: Colors.green[700], size: 28),
-                  SizedBox(width: 10),
-                  Text(
-                    'Fertilizer Recommendation',
-                    style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green[800],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Fertilizer Recommendation',
+                      style: TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green[800],
+                      ),
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 16),
-              Text(recommendation, style: TextStyle(fontSize: 16, height: 1.5)),
-              SizedBox(height: 20),
+              const SizedBox(height: 16),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 300),
+                child: SingleChildScrollView(
+                  child: Text(recommendation, style: const TextStyle(fontSize: 15, height: 1.4)),
+                ),
+              ),
+              const SizedBox(height: 16),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -251,7 +260,7 @@ class _FertilizerFormState extends State<FertilizerForm> {
 
   Widget _buildDropdown(String label, List<String> items, String value, Function(String?) onChanged) {
     return DropdownButtonFormField<String>(
-      value: value.isEmpty ? null : value,
+      initialValue: value.isEmpty ? null : value,
       decoration: InputDecoration(
         labelText: label,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

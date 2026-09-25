@@ -11,8 +11,8 @@ class WeatherResponse {
 
   factory WeatherResponse.fromJson(Map<String, dynamic> json) {
     return WeatherResponse(
-      location: Location.fromJson(json['location']),
-      currentWather: CurrentWeather.fromJson(json['current']),
+      location: Location.fromJson(json['location'] ?? {}),
+      currentWather: CurrentWeather.fromJson(json['current'] ?? {}),
       forecast: json['forecast'] != null ? Forecast.fromJson(json['forecast']) : null,
     );
   }
@@ -31,9 +31,9 @@ class Location {
 
   factory Location.fromJson(Map<String, dynamic> json) {
     return Location(
-      name: json['name'],
-      region: json['region'],
-      country: json['country'],
+      name: json['name']?.toString() ?? 'Agri Field',
+      region: json['region']?.toString() ?? 'State',
+      country: json['country']?.toString() ?? 'India',
     );
   }
 }
@@ -42,18 +42,30 @@ class CurrentWeather {
   final double tempC;
   final int humidity;
   final Condition condition;
+  final double? windKph;
+  final double? feelsLikeC;
+  final int? rainChance;
+  final double? uvIndex;
 
   CurrentWeather({
     required this.tempC,
     required this.humidity,
     required this.condition,
+    this.windKph,
+    this.feelsLikeC,
+    this.rainChance,
+    this.uvIndex,
   });
 
   factory CurrentWeather.fromJson(Map<String, dynamic> json) {
     return CurrentWeather(
-      tempC: json['temp_c'],
-      humidity: json['humidity'],
-      condition: Condition.fromJson(json['condition']),
+      tempC: (json['temp_c'] as num?)?.toDouble() ?? 28.0,
+      humidity: (json['humidity'] as num?)?.toInt() ?? 60,
+      condition: Condition.fromJson(json['condition'] ?? {}),
+      windKph: (json['wind_kph'] as num?)?.toDouble(),
+      feelsLikeC: (json['feelslike_c'] as num?)?.toDouble(),
+      rainChance: (json['rain_chance'] as num?)?.toInt(),
+      uvIndex: (json['uv'] as num?)?.toDouble(),
     );
   }
 }
@@ -69,8 +81,8 @@ class Condition {
 
   factory Condition.fromJson(Map<String, dynamic> json) {
     return Condition(
-      text: json['text'],
-      icon: json['icon'],
+      text: json['text']?.toString() ?? 'Clear Sky',
+      icon: json['icon']?.toString() ?? '//cdn.weatherapi.com/weather/64x64/day/113.png',
     );
   }
 }
@@ -83,9 +95,9 @@ class Forecast {
   });
 
   factory Forecast.fromJson(Map<String, dynamic> json) {
-    final forecastday = json['forecastday'] as List;
+    final list = json['forecastday'] as List? ?? [];
     return Forecast(
-      forecastday: forecastday.map((e) => ForecastDay.fromJson(e)).toList(),
+      forecastday: list.map((e) => ForecastDay.fromJson(e)).toList(),
     );
   }
 }
@@ -101,29 +113,31 @@ class ForecastDay {
 
   factory ForecastDay.fromJson(Map<String, dynamic> json) {
     return ForecastDay(
-      date: json['date'],
-      day: Day.fromJson(json['day']),
+      date: json['date']?.toString() ?? '',
+      day: Day.fromJson(json['day'] ?? {}),
     );
   }
 }
-
 
 class Day {
   final double maxtempC;
   final double mintempC;
   final Condition condition;
+  final int? rainChance;
 
   Day({
     required this.maxtempC,
     required this.mintempC,
     required this.condition,
+    this.rainChance,
   });
 
   factory Day.fromJson(Map<String, dynamic> json) {
     return Day(
-      maxtempC: json['maxtemp_c'],
-      mintempC: json['mintemp_c'],
-      condition: Condition.fromJson(json['condition']),
+      maxtempC: (json['maxtemp_c'] as num?)?.toDouble() ?? 30.0,
+      mintempC: (json['mintemp_c'] as num?)?.toDouble() ?? 22.0,
+      condition: Condition.fromJson(json['condition'] ?? {}),
+      rainChance: (json['rain_chance'] as num?)?.toInt(),
     );
   }
 }

@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 abstract class DiseaseState {
@@ -7,7 +6,7 @@ abstract class DiseaseState {
 }
 
 class DiseaseInitial extends DiseaseState {
-  const DiseaseInitial({File? selectedImage}) : super(selectedImage: selectedImage);
+  const DiseaseInitial({super.selectedImage});
 }
 
 class DiseaseLoading extends DiseaseState {
@@ -18,17 +17,24 @@ class DiseaseSuccess extends DiseaseState {
   final String disease;
   final double confidence;
   final String advice;
+  final String? crop;
+  final String? cause;
+  final String? organicTreatment;
+  final String? severity;
 
   const DiseaseSuccess(
-      File selectedImage,
-      this.disease,
-      this.confidence,
-      this.advice)
-      : super(selectedImage: selectedImage);
+    File selectedImage,
+    this.disease,
+    this.confidence,
+    this.advice, {
+    this.crop,
+    this.cause,
+    this.organicTreatment,
+    this.severity,
+  }) : super(selectedImage: selectedImage);
 }
 
 class DiseaseError extends DiseaseState {
   final String error;
-  const DiseaseError(this.error, {File? selectedImage})
-      : super(selectedImage: selectedImage);
+  const DiseaseError(this.error, {super.selectedImage});
 }

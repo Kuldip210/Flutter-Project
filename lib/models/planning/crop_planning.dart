@@ -25,16 +25,16 @@ class CropPlanning {
 
   factory CropPlanning.fromJson(Map<String, dynamic> json) {
     return CropPlanning(
-      id: json['id'],
-      userId: json['user_id'],
-      cropId: json['crop_id'],
-      startDate: json['start_date'],
-      expectedHarvestDate: json['expected_harvest_date'],
-      notes: json['notes'],
-      irrigationReminder: json['irrigation_reminder'],
-      fertilizerReminder: json['fertilizer_reminder'],
-      cropName: json['crop_name'], // This can be null now
-      createdAt: json['created_at'], // This can be null
+      id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
+      userId: json['user_id'] is int ? json['user_id'] as int : int.tryParse(json['user_id']?.toString() ?? '0') ?? 0,
+      cropId: json['crop_id'] is int ? json['crop_id'] as int : int.tryParse(json['crop_id']?.toString() ?? '0') ?? 0,
+      startDate: json['start_date']?.toString() ?? '',
+      expectedHarvestDate: json['expected_harvest_date']?.toString() ?? '',
+      notes: json['notes']?.toString(),
+      irrigationReminder: json['irrigation_reminder'] == true,
+      fertilizerReminder: json['fertilizer_reminder'] == true,
+      cropName: json['crop_name']?.toString() ?? 'Crop #${json['crop_id'] ?? ''}',
+      createdAt: json['created_at']?.toString(),
     );
   }
 

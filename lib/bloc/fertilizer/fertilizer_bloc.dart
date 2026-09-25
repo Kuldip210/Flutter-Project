@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:smart_agri_app/bloc/fertilizer/fertilizer_event.dart';
 import 'package:smart_agri_app/bloc/fertilizer/fertilizer_state.dart';
+import 'package:smart_agri_app/config.dart';
 
 class FertilizerBloc extends Bloc<FertilizerEvent, FertilizerState> {
   final Dio dio = Dio();
@@ -15,13 +16,13 @@ class FertilizerBloc extends Bloc<FertilizerEvent, FertilizerState> {
     emit(FertilizerLoading());
 
     try {
-      final response = await dio.get('http://127.0.0.1:6070/api/dropdowns');
+      final response = await dio.get('${Config.baseUrl}/dropdowns');
       emit(FertilizerDropdownsLoaded(
           List<String>.from(response.data['crops']),
           List<String>.from(response.data['stages']),
           List<String>.from(response.data['soilTypes']),
       ));
-    }catch (e){
+    } catch (e){
       emit(FertilizerError("Failed to fetch dropdowns: $e"));
     }
 
@@ -30,14 +31,14 @@ class FertilizerBloc extends Bloc<FertilizerEvent, FertilizerState> {
   Future<void> _onGetRecommendation(GetRecommendation event, Emitter<FertilizerState> emit) async {
     emit(FertilizerLoading());
     try {
-      final response = await dio.post('http://127.0.0.1:6070/predict_fertilizer', 
+      final response = await dio.post('${Config.hostUrl}/predict_fertilizer', 
           data: event.formData);
       if(response.statusCode == 200){
-        emit(FertilizerRecommendationSuccess(response.data['recommendation']));
+        emit(FertilizerRecommendationSuccess(response.data['recommendation'] ?? response.data['recommended_fertilizer'] ?? 'Recommendation received'));
       }else {
         emit(FertilizerError("Failed to get recommendation: ${response.statusCode}"));
       }
-    }catch(e){
+    } catch(e){
       emit(FertilizerError("Failed to get recommendation: $e"));
     }
   }

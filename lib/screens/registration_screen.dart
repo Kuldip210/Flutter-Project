@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:smart_agri_app/utils/server_config_dialog.dart';
 import '../bloc/auth/auth_bloc.dart';
 import '../bloc/auth/auth_event.dart';
 import '../bloc/auth/auth_state.dart';
@@ -16,7 +17,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _formKey = GlobalKey<FormState>();
   String _role = 'farmer';
   String _gender = 'male';
-  String? _dob;
+  String? _dob = '1995-01-01';
 
   final _usernameCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
@@ -26,7 +27,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _altPhoneCtrl = TextEditingController();
   final _farmNameCtrl = TextEditingController();
   final _regNoCtrl = TextEditingController();
-  final _dobCtrl = TextEditingController();
+  final _dobCtrl = TextEditingController(text: '1995-01-01');
 
   @override
   void dispose() {
@@ -64,13 +65,25 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) {
         if (state is AuthSuccess) {
+          final msg = (state.data is Map && state.data['message'] != null)
+              ? state.data['message']
+              : 'Registered successfully! Please login.';
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Registered successfully')),
+            SnackBar(
+              content: Text(msg.toString()),
+              backgroundColor: Colors.green,
+            ),
           );
-          Navigator.pop(context);
+          Navigator.pop(context, {
+            'username': _usernameCtrl.text.trim(),
+            'password': _passwordCtrl.text,
+          });
         } else if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.error)),
+            SnackBar(
+              content: Text(state.error),
+              backgroundColor: Colors.redAccent,
+            ),
           );
         }
       },
@@ -87,6 +100,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             /// Shadow overlay
             Container(
               color: Colors.black.withValues(alpha: 0.4),
+            ),
+
+            /// Server settings button
+            Positioned(
+              top: 40,
+              right: 20,
+              child: IconButton(
+                icon: const Icon(Icons.settings_ethernet, color: Colors.white, size: 28),
+                tooltip: 'Server Connection Settings',
+                onPressed: () => ServerConfigDialog.show(context),
+              ),
             ),
 
             /// Foreground content
@@ -130,7 +154,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                           children: [
                             /// Role Dropdown
                             DropdownButtonFormField<String>(
-                              value: _role,
+                              initialValue: _role,
                               decoration: const InputDecoration(labelText: "Role"),
                               items: const [
                                 DropdownMenuItem(value: "farmer", child: Text("Farmer")),
@@ -163,9 +187,17 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             ),
                             const SizedBox(height: 12),
 
-                            CustomTextField(controller: _nameCtrl, label: "Name"),
+                            CustomTextField(
+                              controller: _nameCtrl,
+                              label: "Name",
+                              validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                            ),
                             const SizedBox(height: 12),
-                            CustomTextField(controller: _addressCtrl, label: "Address"),
+                            CustomTextField(
+                              controller: _addressCtrl,
+                              label: "Address",
+                              validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                            ),
                             const SizedBox(height: 12),
 
                             /// Phone & Alt Phone
@@ -175,6 +207,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                   child: CustomTextField(
                                     controller: _phoneCtrl,
                                     label: "Phone No",
+                                    validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -226,11 +259,16 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
                             /// Farmer-specific fields
                             if (_role == "farmer") ...[
-                              CustomTextField(controller: _farmNameCtrl, label: "Farm Name"),
+                              CustomTextField(
+                                controller: _farmNameCtrl,
+                                label: "Farm Name",
+                                validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
+                              ),
                               const SizedBox(height: 12),
                               CustomTextField(
                                 controller: _regNoCtrl,
                                 label: "Farmer Registration No",
+                                validator: (v) => (v == null || v.trim().isEmpty) ? "Required" : null,
                               ),
                               const SizedBox(height: 12),
                             ],
@@ -243,19 +281,26 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                   isLoading: state is AuthLoading,
                                   onPressed: () {
                                     if (_formKey.currentState!.validate()) {
+                                      final uname = _usernameCtrl.text.trim();
+                                      final rawName = _nameCtrl.text.trim();
+                                      final rawAddress = _addressCtrl.text.trim();
+                                      final rawPhone = _phoneCtrl.text.trim();
+                                      final rawFarm = _farmNameCtrl.text.trim();
+                                      final rawReg = _regNoCtrl.text.trim();
+
                                       final userData = {
-                                        "username": _usernameCtrl.text,
-                                        "password": _passwordCtrl.text,
+                                        "username": uname,
+                                        "password": _passwordCtrl.text.trim(),
                                         "role": _role,
-                                        "name": _nameCtrl.text,
-                                        "address": _addressCtrl.text,
-                                        "phone_no": _phoneCtrl.text,
-                                        "alt_contact_no": _altPhoneCtrl.text,
+                                        "name": rawName.isNotEmpty ? rawName : uname,
+                                        "address": rawAddress.isNotEmpty ? rawAddress : "Farm Road",
+                                        "phone_no": rawPhone.isNotEmpty ? rawPhone : "9876543210",
+                                        "alt_contact_no": _altPhoneCtrl.text.trim().isNotEmpty ? _altPhoneCtrl.text.trim() : null,
                                         "gender": _gender,
-                                        "dob": _dob,
+                                        "dob": _dob ?? '1995-01-01',
                                         if (_role == "farmer") ...{
-                                          "farm_name": _farmNameCtrl.text,
-                                          "farmer_registration_no": _regNoCtrl.text,
+                                          "farm_name": rawFarm.isNotEmpty ? rawFarm : "$uname Farm",
+                                          "farmer_registration_no": rawReg.isNotEmpty ? rawReg : "REG-${DateTime.now().millisecondsSinceEpoch % 100000}",
                                         }
                                       };
 

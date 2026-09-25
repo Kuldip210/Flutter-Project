@@ -9,45 +9,60 @@ import '../utils/create_task_dialog.dart';
 
 class PlanningDetailsScreen extends StatefulWidget {
   final CropPlanning planning;
+  final CropService? cropService;
 
-  const PlanningDetailsScreen({super.key, required this.planning});
+  const PlanningDetailsScreen({
+    super.key,
+    required this.planning,
+    this.cropService,
+  });
 
   @override
   State<PlanningDetailsScreen> createState() => _PlanningDetailsScreenState();
 }
 
 class _PlanningDetailsScreenState extends State<PlanningDetailsScreen> {
-  late CropService _cropService;
-  late Future<List<CropTask>> _futureTasks;
+  CropService? _cropService;
+  Future<List<CropTask>>? _futureTasks;
   String? token;
 
   @override
   void initState() {
     super.initState();
-    _loadToken();
+    if (widget.cropService != null) {
+      _cropService = widget.cropService;
+      _futureTasks = _cropService!.getTaskByPlanningId(widget.planning.id);
+    } else {
+      _loadToken();
+    }
   }
 
   Future<void> _loadToken() async {
     final savedToken = await PrefHelper.getToken();
-    setState(() {
-      token = savedToken;
-      _cropService = CropService(authToken: token!);
-      _futureTasks = _cropService.getTaskByPlanningId(widget.planning.id);
-    });
+    if (mounted) {
+      setState(() {
+        token = savedToken;
+        _cropService = CropService(authToken: token ?? '');
+        _futureTasks = _cropService!.getTaskByPlanningId(widget.planning.id);
+      });
+    }
   }
 
   void _refreshTasks() {
-    setState(() {
-      _futureTasks = _cropService.getTaskByPlanningId(widget.planning.id);
-    });
+    if (_cropService != null) {
+      setState(() {
+        _futureTasks = _cropService!.getTaskByPlanningId(widget.planning.id);
+      });
+    }
   }
 
   void _showCreateTaskDialog() {
+    if (_cropService == null) return;
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return CreateTaskDialog(
-          taskService: _cropService,
+          taskService: _cropService!,
           planningId: widget.planning.id,
           onTaskCreated: _refreshTasks,
         );
@@ -56,13 +71,16 @@ class _PlanningDetailsScreenState extends State<PlanningDetailsScreen> {
   }
 
   Future<void> _updateTaskStatus(CropTask task, String status) async {
+    if (_cropService == null) return;
     try {
-      await _cropService.updateTaskStatus(task.id, status);
+      await _cropService!.updateTaskStatus(task.id, status);
       _refreshTasks();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Task marked as $status')),
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to update task: $e')),
       );
@@ -88,14 +106,16 @@ class _PlanningDetailsScreenState extends State<PlanningDetailsScreen> {
       ),
     );
 
-    if (confirmed == true) {
+    if (confirmed == true && _cropService != null) {
       try {
-        await _cropService.deleteTask(task.id);
+        await _cropService!.deleteTask(task.id);
         _refreshTasks();
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Task deleted successfully')),
         );
       } catch (e) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to delete task: $e')),
         );
@@ -206,8 +226,10 @@ class _PlanningDetailsScreenState extends State<PlanningDetailsScreen> {
           ),
           // Tasks list
           Expanded(
-            child: FutureBuilder<List<CropTask>>(
-              future: _futureTasks,
+            child: _futureTasks == null
+                ? const Center(child: CircularProgressIndicator())
+                : FutureBuilder<List<CropTask>>(
+                    future: _futureTasks,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -276,7 +298,7 @@ class _PlanningDetailsScreenState extends State<PlanningDetailsScreen> {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),
