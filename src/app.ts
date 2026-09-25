@@ -42,24 +42,39 @@ app.post("/predict", upload.single("image"), async (req: Request, res: Response)
     try {
         const formData = new FormData();
         const fileStream = fs.createReadStream(imagePath);
-        formData.append("image", fileStream);  // was "file"
+        formData.append("image", fileStream, { filename: req.file.originalname || "image.jpg" });
 
+        if (req.body && req.body.crop) {
+            formData.append("crop", req.body.crop);
+        }
 
         const response = await axios.post("http://127.0.0.1:4000/predict", formData, {
             headers: formData.getHeaders(),
         });
 
-        fs.unlinkSync(imagePath); // cleanup
         res.json(response.data);
     } catch (error: any) {
-        fs.unlinkSync(imagePath);
         res.status(500).json({ error: error.message });
+    } finally {
+        if (fs.existsSync(imagePath)) {
+            try {
+                fs.unlinkSync(imagePath);
+            } catch (e) {
+                // ignore
+            }
+        }
     }
 });
 
 // API to fetch crop, stage and soil types names from CSV
 app.get("/api/dropdowns", async (req: Request, res: Response) => {
-    const csvFilePath = path.resolve(__dirname, "fertilizer_recommendation_dataset.csv");
+    const possibleCsvPaths = [
+        path.resolve(__dirname, "fertilizer_recommendation_dataset.csv"),
+        path.resolve(__dirname, "../src/fertilizer_recommendation_dataset.csv"),
+        path.resolve(process.cwd(), "src/fertilizer_recommendation_dataset.csv"),
+        path.resolve(process.cwd(), "fertilizer_recommendation_dataset.csv"),
+    ];
+    const csvFilePath = possibleCsvPaths.find(p => fs.existsSync(p)) || possibleCsvPaths[0];
 
     const crops: Set<string> = new Set();
     const stages: Set<string> = new Set();

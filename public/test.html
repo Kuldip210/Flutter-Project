@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri Backend - API Testing Portal</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; }
+        body { background: #f0f4f8; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 25px; }
+        h1 { color: #2e7d32; text-align: center; margin-bottom: 5px; }
+        h2 { color: #1b5e20; border-bottom: 2px solid #e0e0e0; padding-bottom: 8px; margin-top: 0; }
+        p.subtitle { text-align: center; color: #666; margin-top: 0; margin-bottom: 25px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; }
+        input[type="file"], input[type="text"], input[type="number"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+        button { background: #2e7d32; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.2s; width: 100%; }
+        button:hover { background: #1b5e20; }
+        .result-box { margin-top: 20px; padding: 15px; border-radius: 8px; background: #eef7ee; border: 1px solid #c8e6c9; display: none; }
+        .result-box pre { white-space: pre-wrap; word-wrap: break-word; font-family: monospace; }
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; color: white; background: #2e7d32; }
+        .badge-high { background: #d32f2f; }
+        .badge-mod { background: #ed6c02; }
+        .badge-none { background: #2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌱 Agriculture Backend Testing Portal</h1>
+        <p class="subtitle">Test Disease Detection & Fertilizer Prediction Endpoints Directly</p>
+
+        <!-- Disease Detection Card -->
+        <div class="card">
+            <h2>1. Plant Disease Detection (POST /predict)</h2>
+            <form id="diseaseForm">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="imageInput">Upload Plant Leaf Image:</label>
+                        <input type="file" id="imageInput" accept="image/*" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="cropSelect">Crop Type (Optional):</label>
+                        <select id="cropSelect">
+                            <option value="">Auto-Detect Crop</option>
+                            <option value="Tomato">Tomato</option>
+                            <option value="Cabbage">Cabbage</option>
+                            <option value="Potato">Potato</option>
+                            <option value="Corn">Corn</option>
+                            <option value="Pepper">Pepper</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit">Analyze Plant Image</button>
+            </form>
+
+            <div id="diseaseResult" class="result-box">
+                <h3 id="resDiseaseName"></h3>
+                <p><strong>Crop:</strong> <span id="resCrop"></span> | <strong>Severity:</strong> <span id="resSeverity" class="badge"></span> | <strong>Confidence:</strong> <span id="resConfidence"></span></p>
+                <p><strong>Cause:</strong> <span id="resCause"></span></p>
+                
+                <h4>Symptoms:</h4>
+                <ul id="resSymptoms"></ul>
+
+                <h4>Chemical Remedies:</h4>
+                <ul id="resRemedies"></ul>
+
+                <h4>Organic Treatment:</h4>
+                <p id="resOrganic"></p>
+
+                <h4>Preventive Measures:</h4>
+                <ul id="resPreventive"></ul>
+            </div>
+        </div>
+
+        <!-- Fertilizer Prediction Card -->
+        <div class="card">
+            <h2>2. Fertilizer Recommendation (POST /predict_fertilizer)</h2>
+            <form id="fertilizerForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Crop Name:</label>
+                        <input type="text" id="cropName" value="Tomato" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Growth Stage:</label>
+                        <select id="cropStage">
+                            <option value="Vegetative">Vegetative</option>
+                            <option value="Flowering">Flowering</option>
+                            <option value="Fruiting">Fruiting</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Soil Type:</label>
+                        <input type="text" id="soilType" value="Loamy" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nitrogen (N mg/kg):</label>
+                        <input type="number" id="valN" value="35" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phosphorus (P mg/kg):</label>
+                        <input type="number" id="valP" value="25" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Potassium (K mg/kg):</label>
+                        <input type="number" id="valK" value="40" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Soil pH:</label>
+                        <input type="number" step="0.1" id="valPH" value="6.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Organic Carbon (%):</label>
+                        <input type="number" step="0.1" id="valOC" value="0.5" required>
+                    </div>
+                </div>
+                <button type="submit" style="margin-top: 15px;">Get Fertilizer Recommendation</button>
+            </form>
+
+            <div id="fertilizerResult" class="result-box">
+                <h3>Recommended Fertilizer:</h3>
+                <p id="resFertilizer" style="font-size: 18px; font-weight: bold; color: #1b5e20;"></p>
+                
+                <h4>Soil Analysis:</h4>
+                <ul id="resSoilAnalysis"></ul>
+
+                <h4>Organic Recommendation:</h4>
+                <p id="resOrganicFert"></p>
+
+                <h4>Application Instructions:</h4>
+                <p id="resInstructions"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Disease Form Handler
+        document.getElementById('diseaseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = document.getElementById('imageInput');
+            if (!fileInput.files[0]) return alert('Please select an image file!');
+
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            const cropVal = document.getElementById('cropSelect').value;
+            if (cropVal) formData.append('crop', cropVal);
+
+            try {
+                const response = await fetch('/predict', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error || 'Server error');
+
+                document.getElementById('resDiseaseName').innerText = data.disease;
+                document.getElementById('resCrop').innerText = data.crop;
+                document.getElementById('resConfidence').innerText = (data.confidence * 100).toFixed(0) + '%';
+                document.getElementById('resCause').innerText = data.cause;
+
+                const sevSpan = document.getElementById('resSeverity');
+                sevSpan.innerText = data.severity || 'Moderate';
+                sevSpan.className = 'badge ' + (data.severity === 'High' ? 'badge-high' : (data.severity === 'None' ? 'badge-none' : 'badge-mod'));
+
+                document.getElementById('resSymptoms').innerHTML = (data.symptoms || []).map(s => `<li>${s}</li>`).join('');
+                document.getElementById('resRemedies').innerHTML = (data.remedies || []).map(r => `<li>${r}</li>`).join('');
+                document.getElementById('resOrganic').innerText = data.organic_treatment || 'None';
+                document.getElementById('resPreventive').innerHTML = (data.preventive_measures || []).map(p => `<li>${p}</li>`).join('');
+
+                document.getElementById('diseaseResult').style.display = 'block';
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        });
+
+        // Fertilizer Form Handler
+        document.getElementById('fertilizerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                crop: document.getElementById('cropName').value,
+                stage: document.getElementById('cropStage').value,
+                soil_type: document.getElementById('soilType').value,
+                N: parseFloat(document.getElementById('valN').value),
+                P: parseFloat(document.getElementById('valP').value),
+                K: parseFloat(document.getElementById('valK').value),
+                pH: parseFloat(document.getElementById('valPH').value),
+                organic_carbon: parseFloat(document.getElementById('valOC').value),
+                temp: 25,
+                rainfall: 100
+            };
+
+            try {
+                const response = await fetch('/predict_fertilizer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.error || 'Server error');
+
+                document.getElementById('resFertilizer').innerText = data.recommended_fertilizer;
+                
+                const soil = data.soil_analysis || {};
+                document.getElementById('resSoilAnalysis').innerHTML = `
+                    <li><strong>Nitrogen:</strong> ${soil.nitrogen || ''}</li>
+                    <li><strong>Phosphorus:</strong> ${soil.phosphorus || ''}</li>
+                    <li><strong>Potassium:</strong> ${soil.potassium || ''}</li>
+                    <li><strong>pH:</strong> ${soil.pH || ''}</li>
+                `;
+                document.getElementById('resOrganicFert').innerText = data.organic_recommendation || '';
+                document.getElementById('resInstructions').innerText = data.application_instructions || '';
+
+                document.getElementById('fertilizerResult').style.display = 'block';
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        });
+    </script>
+</body>
+</html>

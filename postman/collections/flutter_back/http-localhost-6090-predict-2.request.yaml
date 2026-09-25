@@ -1,0 +1,15 @@
+$kind: http-request
+name: http://localhost:6090/predict
+description: ""
+url: http://localhost:6090/predict
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src:
+        - /C:/Users/karti/OneDrive/Pictures/WhatsApp Image 2026-08-21 at 12.26.27 PM.jpeg
+      description: ""
+      disabled: false
+order: 4503580750992102

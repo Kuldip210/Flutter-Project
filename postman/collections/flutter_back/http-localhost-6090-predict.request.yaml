@@ -1,0 +1,15 @@
+$kind: http-request
+name: http://localhost:6090/predict
+description: ""
+url: http://localhost:6090/predict
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: image
+      src:
+        - /C:/agri_backend/sample_images/test_leaf.jpeg
+      description: ""
+      disabled: false
+order: 3636994934453731

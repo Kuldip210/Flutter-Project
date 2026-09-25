@@ -1,0 +1,9 @@
+$kind: collection
+name: flutter_back
+variables:
+  - key: json_web_token_0r3m
+    secret: true
+    disabled: false
+  - key: supabase_service_role_api_key_0r3m
+    secret: true
+    disabled: false

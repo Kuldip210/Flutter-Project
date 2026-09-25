@@ -1,0 +1,31 @@
+$kind: http-request
+name: http://localhost:6090/api/auth/login
+description: ""
+url: http://localhost:6090/api/auth/register
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"username\": \"kuldip\",\r
+
+    \  \"password\": \"123456\",\r
+
+    \  \"role\": \"farmer\",\r
+
+    \  \"name\": \"Golap\",\r
+
+    \  \"address\": \"Rajkot, Gujarat\",\r
+
+    \  \"phone_no\": \"1234567890\",\r
+
+    \  \"gender\": \"male\",\r
+
+    \  \"dob\": \"1990-01-01\",\r
+
+    \  \"farm_name\": \"ABC farms\",\r
+
+    \  \"farmer_registration_no\": \"FR98657\"\r
+
+    }\r\n"
+order: 1785998815870
