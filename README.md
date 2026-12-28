@@ -316,7 +316,7 @@ SmartAgri is architected to work completely off-grid:
 This project is licensed under the **MIT License** &mdash; see the [LICENSE](LICENSE) file for details.
 
 ## 👨‍💻 Project Authors & Acknowledgements
-- **Developer**: Kuldip Patel ([@Kuldip210](https://github.com/Kuldip210))
+- **Developer**: Kuldip Goswami ([@Kuldip210](https://github.com/Kuldip210))
 - **Dataset Acknowledgements**:
   - Directorate of Marketing and Inspection (DMI), Ministry of Agriculture and Farmers Welfare, Govt. of India (Agmarknet).
   - Open-Meteo Meteorological Open API.
